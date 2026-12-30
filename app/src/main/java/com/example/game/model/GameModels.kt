@@ -554,7 +554,7 @@ data class GameUiState(
     val bannerTimerSec: Float = 0f,
     val soundEnabled: Boolean = true,
     val graphicsQuality: GraphicsQuality = GraphicsQuality.ULTRA_4K,
-    val autoFollowCamera: Boolean = false,
+    val autoFollowCamera: Boolean = true,
     val earnedStars: Int = 0,
     val defeatReason: String = "",
     val particles: List<Particle> = emptyList(),
