@@ -309,7 +309,10 @@ class GameViewModel : ViewModel() {
         rotateCameraLook(deltaDeg, 0f)
     }
 
+    private var manualLookCooldown = 0f
+
     fun rotateCameraLook(deltaYawDeg: Float, deltaPitchDeg: Float) {
+        manualLookCooldown = 1.5f
         _uiState.update { state ->
             val nextYaw = state.cameraYawDeg + deltaYawDeg
             val minPitch = if (state.cameraMode == CameraMode.FIRST_PERSON) -24f else -16f
@@ -820,7 +823,8 @@ class GameViewModel : ViewModel() {
         // 1. Camera NEVER auto-rotates behind Kevin: yaw is controlled exclusively by the player's right-side drag.
         // Kamera łagodnie ustawia się za plecami Kevina, gdy ten idzie (nie przy cofaniu).
         var nextCameraYaw = current.cameraYawDeg
-        if (current.autoFollowCamera && current.cameraMode == CameraMode.THIRD_PERSON &&
+        manualLookCooldown = (manualLookCooldown - dt).coerceAtLeast(0f)
+        if (current.autoFollowCamera && manualLookCooldown <= 0f && current.cameraMode == CameraMode.THIRD_PERSON &&
             current.kevin.groundSpeedMps > 0.15f
         ) {
             val f = current.kevin.visualFacingRad
@@ -828,8 +832,8 @@ class GameViewModel : ViewModel() {
             var diff = (behind - nextCameraYaw) % 360f
             if (diff > 180f) diff -= 360f
             if (diff < -180f) diff += 360f
-            if (diff > -135f && diff < 135f) {
-                nextCameraYaw += (diff * 2.2f).coerceIn(-95f, 95f) * dt
+            if (diff > -110f && diff < 110f) {
+                nextCameraYaw += (diff * 1.5f).coerceIn(-70f, 70f) * dt
             }
         }
 
@@ -1589,16 +1593,36 @@ class GameViewModel : ViewModel() {
     }
 
     private fun moveWithCollision(level: LevelConfig, pos: WorldPos, dx: Float, dy: Float): WorldPos {
-        val radius = 0.26f
-        var newX = pos.x + dx
-        var newY = pos.y + dy
-        if (!isCircleWalkable(level, newX, pos.y, pos.floor, radius)) {
-            newX = pos.x
+        // Małe kroki i mniejszy promień: Kevin ześlizguje się po rogach zamiast się na nich zacinać.
+        val radius = 0.18f
+        val steps = (maxOf(abs(dx), abs(dy)) / 0.05f).toInt() + 1
+        var x = pos.x
+        var y = pos.y
+        fun free(px: Float, py: Float): Boolean =
+            isCircleWalkable(level, px, py, pos.floor, radius) &&
+                (!com.example.game.model.FurnitureObstacles.overlaps(pos.floor, px, py, radius) ||
+                    // gdy już stoi w obrysie (np. po wyjściu z kryjówki), może z niego wyjść
+                    com.example.game.model.FurnitureObstacles.overlaps(pos.floor, x, y, radius))
+        repeat(steps) {
+            val sx = dx / steps
+            val sy = dy / steps
+            val movedX = sx != 0f && free(x + sx, y)
+            if (movedX) x += sx
+            val movedY = sy != 0f && free(x, y + sy)
+            if (movedY) y += sy
+            // Zahaczenie o futrynę: delikatnie przesuń w bok, w stronę otwartego przejścia.
+            val nudge = 0.025f
+            if (!movedX && !movedY) {
+                if (abs(sx) > abs(sy)) {
+                    if (free(x + sx, y + 0.2f)) { if (free(x, y + nudge)) y += nudge }
+                    else if (free(x + sx, y - 0.2f) && free(x, y - nudge)) y -= nudge
+                } else if (sy != 0f) {
+                    if (free(x + 0.2f, y + sy)) { if (free(x + nudge, y)) x += nudge }
+                    else if (free(x - 0.2f, y + sy) && free(x - nudge, y)) x -= nudge
+                }
+            }
         }
-        if (!isCircleWalkable(level, newX, newY, pos.floor, radius)) {
-            newY = pos.y
-        }
-        return WorldPos(newX, newY, pos.floor)
+        return WorldPos(x, y, pos.floor)
     }
 
     private fun isCircleWalkable(level: LevelConfig, cx: Float, cy: Float, floor: Int, r: Float): Boolean {
