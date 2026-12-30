@@ -323,6 +323,7 @@ class FilamentHouseBuilder(
         staticGroup.clear()
         chandelierGroup.clear()
         furniture.hideAll()
+        com.example.game.model.FurnitureObstacles.clear()
         clutterGroup.clear()
         for (c in cutawayItems) {
             c.floorFurnGroup?.clear()
@@ -602,6 +603,9 @@ class FilamentHouseBuilder(
                             else -> decor.spawnWallKitchenCabinet(hd, cx, wfZ + 0.12f)
                         }
                     } else {
+                        if (h == 0 || h == 2 || h == 3 || h == 4 || h == 6 || h == 7) {
+                            com.example.game.model.FurnitureObstacles.add(floor, cx, wfZ + 0.18f, 0.38f, 0.18f)
+                        }
                         when (h) {
                             1 -> decor.spawnWallSconce(hd, cx, 0.88f, wfZ, 0f)
                             0, 2 -> if (!furniture.place(cx, wfZ + 0.27f)) {

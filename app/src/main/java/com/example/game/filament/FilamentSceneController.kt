@@ -487,108 +487,55 @@ class FilamentSceneController(
                 lookZ = camLookZ + shakeZ * 0.4f
             }
             CameraMode.THIRD_PERSON -> {
-                // Spacious, Playable MGS4 Over-the-Shoulder (OTS) Camera:
-                // - Portrait-adapted FOV (76-78° vertical on 9:20 phones -> ~40° HFOV, zero sniper tunnel vision!)
-                // - Keeps Kevin cleanly visible in the lower-left third at all distances (tapered shoulder offset)
-                // - Direct Kevin-to-Eye 3D line-of-sight clamp guarantees zero walls/furniture/characters in lens
+                // Prosta kamera za plecami: przy ścianie przybliża się i unosi nad Kevina.
                 val kx = state.kevin.pos.x * ws
                 val kz = state.kevin.pos.y * ws
                 val crouch = state.kevin.crouchBlend.coerceIn(0f, 1f)
-                val spd = state.kevin.speedNormalized.coerceIn(0f, 1.2f)
-                val breatheY = sin(timeSec * 2.1f) * 0.010f * (1f - spd * 0.6f)
+                val hidden = state.kevin.hidingSpotId != null
+                val headY = 1.25f - crouch * 0.28f
+                val maxDist = if (hidden) 1.9f else 2.6f
 
-                val basePivotY = (1.24f - crouch * 0.28f) + breatheY
-                val otsPitchDeg = (camPitchDeg + 5f).coerceIn(-10f, 26f)
-                val otsPitchRad = otsPitchDeg * PI.toFloat() / 180f
-                val cosP = cos(otsPitchRad).coerceAtLeast(0.55f)
-                val sinP = sin(otsPitchRad)
-                val backDirX = -fwdX * cosP
-                val backDirZ = -fwdZ * cosP
-
-                val shoulderScale = if (aspect < 0.85f) 0.82f else 1.12f
-                val desiredLat = camShoulderOffset * shoulderScale * (1f - crouch * 0.14f)
-                val maxArmDist = (if (aspect < 0.85f) 3.35f else 2.85f) - crouch * 0.28f + spd * 0.16f
-
-                val solved = cameraCollider.solveOtsTarget(
-                    level = level,
-                    floor = floor,
-                    kx = kx,
-                    kz = kz,
-                    crouch = crouch,
-                    rightX = rightX,
-                    rightZ = rightZ,
-                    backDirX = backDirX,
-                    backDirZ = backDirZ,
-                    desiredLat = desiredLat,
-                    basePivotY = basePivotY,
-                    sinPitch = sinP,
-                    maxArmDist = maxArmDist,
-                )
-
-                if (modeOrContextChanged) {
-                    smoothedOtsDist = solved.armDist
-                    smoothedOtsLiftY = solved.liftY
-                    smoothedOtsLat = solved.lateralOffset
-                    smoothedTightness = solved.tightness
-                } else {
-                    val distRate = if (solved.armDist < smoothedOtsDist) 26.0f else 5.5f
-                    val liftRate = if (solved.liftY > smoothedOtsLiftY) 18.0f else 5.0f
-                    smoothedOtsDist += (solved.armDist - smoothedOtsDist) * (dt * distRate).coerceAtMost(1f)
-                    smoothedOtsLiftY += (solved.liftY - smoothedOtsLiftY) * (dt * liftRate).coerceAtMost(1f)
-                    smoothedOtsLat += (solved.lateralOffset - smoothedOtsLat) * (dt * 12.0f).coerceAtMost(1f)
-                    smoothedTightness += (solved.tightness - smoothedTightness) * (dt * 10.0f).coerceAtMost(1f)
+                fun blocked(wx: Float, wz: Float): Boolean {
+                    val r = 0.20f
+                    for (ox in floatArrayOf(-r, r)) for (oz in floatArrayOf(-r, r)) {
+                        val t = level.tileAt(floor((wx + ox) / ws).toInt(), floor((wz + oz) / ws).toInt(), floor)
+                        if (t == TileType.WALL || t == TileType.WINDOW || t == TileType.FURNITURE_BLOCK ||
+                            t == TileType.EXTERIOR_SNOW
+                        ) return true
+                    }
+                    return false
                 }
 
-                val anchorX = kx + rightX * smoothedOtsLat
-                val anchorZ = kz + rightZ * smoothedOtsLat
-                val rawEyeX = anchorX + backDirX * smoothedOtsDist + shakeX
-                val rawEyeY = (basePivotY + smoothedOtsLiftY + sinP * smoothedOtsDist * (1f - smoothedTightness * 0.50f) + 0.06f)
-                    .coerceIn(0.62f, 3.25f)
-                val rawEyeZ = anchorZ + backDirZ * smoothedOtsDist + shakeZ
+                var free = 0f
+                while (free < maxDist) {
+                    val next = free + 0.08f
+                    if (blocked(kx - fwdX * next, kz - fwdZ * next)) break
+                    free = next
+                }
+                free = free.coerceIn(0.35f, maxDist)
+                // Do przodu natychmiast (nigdy w ścianie), z powrotem płynnie.
+                smoothedOtsDist = if (modeOrContextChanged || free < smoothedOtsDist) free
+                else smoothedOtsDist + (free - smoothedOtsDist) * (1f - exp(-3.5f * dt))
 
-                val isHidden = state.kevin.hidingSpotId != null
-                // Hard post-smoothing 3D safety + direct Kevin-to-Eye LOS clamp
-                val safeEye = cameraCollider.clampEyeSafe(
-                    level = level,
-                    floor = floor,
-                    anchorX = anchorX,
-                    anchorY = (basePivotY + smoothedOtsLiftY * 0.45f).coerceIn(0.65f, 3.00f),
-                    anchorZ = anchorZ,
-                    candidateX = if (isHidden) kx + fwdX * 0.55f else rawEyeX,
-                    candidateY = if (isHidden) 1.38f else rawEyeY,
-                    candidateZ = if (isHidden) kz + fwdZ * 0.55f else rawEyeZ,
-                    kx = kx,
-                    kz = kz,
-                    crouch = crouch,
-                    avoidKevin = !isHidden,
-                )
+                val tight = (1f - smoothedOtsDist / maxDist).coerceIn(0f, 1f)
+                val wantY = if (hidden) 2.45f else 1.75f - crouch * 0.2f + tight * 0.75f - sin(camPitchDeg * PI.toFloat() / 180f) * -0.6f
+                val wantLookX = kx + fwdX * (1.6f * (1f - tight))
+                val wantLookZ = kz + fwdZ * (1.6f * (1f - tight))
+                val wantLookY = headY - tight * 0.45f
+                val k = if (modeOrContextChanged) 1f else 1f - exp(-14f * dt)
 
-                // Frame Kevin cleanly in the lower-left third while looking down the spacious room ahead
-                val lookAhead = (5.4f - smoothedTightness * 2.1f) + spd * 0.45f
-                val leadX = cos(state.kevin.visualFacingRad) * spd * 0.24f
-                val leadZ = sin(state.kevin.visualFacingRad) * spd * 0.24f
-                val desiredLookX = anchorX + fwdX * lookAhead + leadX
-                val overShoulderDip = smoothedTightness * 0.34f
-                val desiredLookY = (basePivotY - 0.14f - overShoulderDip - sinP * 1.15f).coerceIn(0.32f, 2.35f)
-                val desiredLookZ = anchorZ + fwdZ * lookAhead + leadZ
+                // Pozycja pozioma wynika wprost z odległości, więc kamera nie tnie rogów.
+                camEyeX = kx - fwdX * smoothedOtsDist
+                camEyeZ = kz - fwdZ * smoothedOtsDist
+                camEyeY += (wantY.coerceIn(0.9f, 2.5f) - camEyeY) * k
+                camLookX += (wantLookX - camLookX) * k
+                camLookY += (wantLookY - camLookY) * k
+                camLookZ += (wantLookZ - camLookZ) * k
 
-                // Adaptive FOV eliminates portrait sniper-zoom while staying cinematic on tablets/landscape
-                val targetHalfH = tan(29.0 * PI / 180.0)
-                val adaptiveBaseFov = (2.0 * atan(targetHalfH / aspect.coerceAtLeast(0.35f)) * 180.0 / PI)
-                    .toFloat().coerceIn(52f, 78f)
-                desiredFov = (adaptiveBaseFov - crouch * 2.5f + spd * 2.8f).coerceIn(50f, 80f)
-
-                val lookSmooth = if (modeOrContextChanged) 1f else (dt * 12.0f).coerceAtMost(1f)
-                camEyeX = safeEye.x
-                camEyeY = safeEye.y
-                camEyeZ = safeEye.z
-                camLookX += (desiredLookX - camLookX) * lookSmooth
-                camLookY += (desiredLookY - camLookY) * lookSmooth
-                camLookZ += (desiredLookZ - camLookZ) * lookSmooth
-
-                eyeX = camEyeX
+                desiredFov = 66f
+                eyeX = camEyeX + shakeX
                 eyeY = camEyeY
-                eyeZ = camEyeZ
+                eyeZ = camEyeZ + shakeZ
                 lookX = camLookX + shakeX * 0.35f
                 lookY = camLookY
                 lookZ = camLookZ + shakeZ * 0.35f
