@@ -88,6 +88,7 @@ import com.example.game.i18n.GameStrings
 import com.example.game.i18n.LevelContentLocalization
 import com.example.game.i18n.LocalAppLanguage
 import com.example.game.model.BanditAlertState
+import com.example.ui.components.MgsOverlay
 import com.example.game.model.BanditState
 import com.example.game.model.CameraMode
 import com.example.game.model.GamePhase
@@ -173,6 +174,13 @@ fun GameScreen(
             .fillMaxSize()
             .background(MidnightNavy),
     ) {
+        MgsOverlay(
+            levelKey = state.level.id,
+            isPrep = state.phase == GamePhase.PREP,
+            chasing = state.bandits.any { it.alertState == BanditAlertState.CHASING },
+            polish = lang == AppLanguage.PL,
+        )
+
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val isWide = maxWidth >= 760.dp
 
