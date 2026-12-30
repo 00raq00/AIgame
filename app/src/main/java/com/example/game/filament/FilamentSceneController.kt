@@ -94,7 +94,7 @@ class FilamentSceneController(
     private val geometries = FilamentGeometryLibrary(engine)
     private val materials = FilamentMaterialLibrary(context, engine, materialLoader)
     private val pool = FilamentRenderPool(engine, scene, geometries, materials)
-    private val houseBuilder = FilamentHouseBuilder(pool)
+    private val houseBuilder = FilamentHouseBuilder(pool, FilamentFurniture(engine, scene, modelLoader))
     private val characterRig = FilamentGlbCharacterRig(context, engine, scene, modelLoader, pool)
     private val dynamicEntities = FilamentDynamicEntities(pool)
     private val cameraCollider = FilamentCameraCollider()

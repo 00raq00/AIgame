@@ -20,7 +20,10 @@ import kotlin.math.sin
  *   Filament's C++ TransformManager matrices and scene attachments ONLY for walls whose cutaway delta
  *   exceeds 0.004 — delivering locked 60 FPS with zero per-frame entity allocations.
  */
-class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
+class FilamentHouseBuilder(
+    private val pool: FilamentRenderPool,
+    private val furniture: FilamentFurniture,
+) {
 
     private val decor = FilamentDecorBuilder(pool)
     private fun newHouseGroup() = pool.createGroup(HOUSE_WORLD_SCALE)
@@ -319,6 +322,7 @@ class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
         ceilingBatch = null
         staticGroup.clear()
         chandelierGroup.clear()
+        furniture.hideAll()
         clutterGroup.clear()
         for (c in cutawayItems) {
             c.floorFurnGroup?.clear()
@@ -599,9 +603,10 @@ class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
                         }
                     } else {
                         when (h) {
-                            0 -> decor.spawnUprightPiano(ff, cx, wfZ + 0.13f)
                             1 -> decor.spawnWallSconce(hd, cx, 0.88f, wfZ, 0f)
-                            2 -> decor.spawnVelvetArmchair(ff, cx, wfZ + 0.18f, pal.curtainColor)
+                            0, 2 -> if (!furniture.place(cx, wfZ + 0.27f)) {
+                                decor.spawnVelvetArmchair(ff, cx, wfZ + 0.18f, pal.curtainColor)
+                            }
                             3 -> decor.spawnWallBookshelf(hd, cx, wfZ + 0.12f, x + y)
                             4 -> decor.spawnGrandfatherClock(hd, cx, wfZ + 0.13f)
                             5 -> decor.spawnFramedGalleryArt(hd, cx, 0.94f, wfZ, 0f, x + y)
@@ -1053,6 +1058,7 @@ class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
 
     fun destroy() {
         clearAll()
+        furniture.destroy()
         builtKey = null
     }
 }
