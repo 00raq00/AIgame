@@ -589,6 +589,7 @@ class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
                 val southWalk = southTile == TileType.FLOOR_WOOD || southTile == TileType.FLOOR_RUG || southTile == TileType.FLOOR_KITCHEN
                 val wfZ = cz + thick * 0.5f
                 if (southWalk) {
+                    decor.spawnWallTrim(hd, cx, wfZ, x)
                     val h = (x * 7 + y * 13 + floor * 5) % 12
                     if (southTile == TileType.FLOOR_KITCHEN) {
                         when (h % 3) {

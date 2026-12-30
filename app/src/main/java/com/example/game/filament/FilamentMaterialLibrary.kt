@@ -104,20 +104,20 @@ class FilamentMaterialLibrary(
         fxTranslucentMat = buildFxTranslucentMaterial()
         MaterialBuilder.shutdown()
 
-        val loadedWood = decodePhotoTexture(context, R.drawable.img_tex_wood_parquet_1798556129233, 512)
-        val loadedWallpaper = decodePhotoTexture(context, R.drawable.img_tex_mansion_wallpaper_1798556127842, 512)
+        val loadedWood = decodePhotoTexture(context, R.drawable.img_tex_wood_parquet_1798556129233, 1024)
+        val loadedWallpaper = decodePhotoTexture(context, R.drawable.img_tex_mansion_wallpaper_1798556127842, 1024)
 
         // Optimized 512x512 mipmapped PBR sets with 8x anisotropy + dual-frequency detail normal shader:
         // cuts uncompressed GPU texture VRAM from ~115 MB to ~38 MB while preserving sharp close-up grain.
         woodTex = uploadBitmapPbrSet(
-            bitmap = buildCanvasWoodPlanksBitmap(loadedWood, darkWalnut = false, size = 512),
+            bitmap = buildCanvasWoodPlanksBitmap(loadedWood, darkWalnut = false, size = 1024),
             normalStrength = 2.6f,
             aoStrength = 0.52f,
             roughnessContrast = 0.36f,
             metallicBase = 0.0f,
         )
         mahoganyTex = uploadBitmapPbrSet(
-            bitmap = buildCanvasWoodPlanksBitmap(loadedWood, darkWalnut = true, size = 512),
+            bitmap = buildCanvasWoodPlanksBitmap(loadedWood, darkWalnut = true, size = 1024),
             normalStrength = 2.4f,
             aoStrength = 0.48f,
             roughnessContrast = 0.34f,
@@ -126,7 +126,7 @@ class FilamentMaterialLibrary(
         loadedWood?.recycle()
 
         wallpaperTex = uploadBitmapPbrSet(
-            bitmap = buildCanvasPlasterWainscotBitmap(loadedWallpaper, size = 512),
+            bitmap = buildCanvasPlasterWainscotBitmap(loadedWallpaper, size = 1024),
             normalStrength = 2.5f,
             aoStrength = 0.48f,
             roughnessContrast = 0.24f,

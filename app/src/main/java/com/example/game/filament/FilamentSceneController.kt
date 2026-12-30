@@ -347,12 +347,12 @@ class FilamentSceneController(
 
         view.ambientOcclusionOptions = View.AmbientOcclusionOptions().apply {
             enabled = true
-            quality = if (ultraMode) View.QualityLevel.MEDIUM else View.QualityLevel.LOW
+            quality = if (ultraMode) View.QualityLevel.HIGH else View.QualityLevel.LOW
             radius = 0.56f
             intensity = 2.05f
             power = 1.65f
             bias = 0.004f
-            resolution = 0.5f
+            resolution = if (ultraMode) 1.0f else 0.5f
             bilateralThreshold = 0.05f
         }
         view.bloomOptions = View.BloomOptions().apply {
@@ -365,11 +365,11 @@ class FilamentSceneController(
         // Mobile-optimized AA: 2x MSAA in Ultra + FXAA (avoids expensive 4x tile-GPU resolve)
         view.multiSampleAntiAliasingOptions = View.MultiSampleAntiAliasingOptions().apply {
             enabled = ultraMode
-            sampleCount = if (ultraMode) 2 else 1
+            sampleCount = if (ultraMode) 4 else 1
         }
         // Native Filament Dynamic Resolution Scaling to lock smooth 30-60 FPS across Android GPUs
         view.dynamicResolutionOptions = View.DynamicResolutionOptions().apply {
-            enabled = true
+            enabled = !ultraMode // Ultra: zawsze natywna rozdzielczość, bez rozmycia
             homogeneousScaling = true
             minScale = if (ultraMode) 0.72f else 0.62f
             maxScale = 1.0f

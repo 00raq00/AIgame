@@ -65,6 +65,27 @@ class FilamentDecorBuilder(private val pool: FilamentRenderPool) {
         }
     }
 
+    /** Listwy przy suficie i na wysokości pasa oraz świąteczne lampki. */
+    fun spawnWallTrim(g: FilamentRenderPool.EntityGroup, cx: Float, wallZ: Float, index: Int) {
+        fun strip(y: Float, h: Float, d: Float) {
+            pool.spawnBox(g, cx, y, wallZ + d / 2f, 1.0f, h, d, 0.20f, 0.12f, 0.07f, kind = PbrSurfaceKind.MAHOGANY, shininess = 80f, beveled = true)
+        }
+        strip(1.24f, 0.06f, 0.05f)
+        strip(0.48f, 0.035f, 0.03f)
+        strip(0.05f, 0.10f, 0.025f)
+        if (index % 2 != 0) return
+        for (i in 0..4) {
+            val dx = -0.4f + i * 0.2f
+            val y = 1.18f - (if (i % 2 == 0) 0f else 0.045f)
+            val (r, gr, b) = when (i % 3) {
+                0 -> Triple(1.0f, 0.18f, 0.10f)
+                1 -> Triple(0.20f, 0.95f, 0.35f)
+                else -> Triple(1.0f, 0.72f, 0.22f)
+            }
+            pool.spawnBox(g, cx + dx, y, wallZ + 0.06f, 0.028f, 0.042f, 0.028f, r, gr, b, emissive = 0.9f, beveled = true)
+        }
+    }
+
     fun spawnUprightPiano(g: FilamentRenderPool.EntityGroup, cx: Float, cz: Float) {
         pool.spawnBox(g, cx, 0.44f, cz - 0.02f, 0.78f, 0.88f, 0.20f, 0.26f, 0.14f, 0.09f, kind = PbrSurfaceKind.MAHOGANY, shininess = 84f, beveled = true)
         pool.spawnBox(g, cx, 0.90f, cz - 0.02f, 0.84f, 0.05f, 0.24f, 0.22f, 0.12f, 0.08f, kind = PbrSurfaceKind.MAHOGANY, shininess = 86f, beveled = true)
