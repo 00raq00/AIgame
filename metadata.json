@@ -1,0 +1,6 @@
+{
+  "name": "Kevin's Traps",
+  "description": "Home Alone tactical stealth and trap-defense game inside the two-story McCallister house with interactive hiding spots, movie-inspired traps, and A* pathfinding bandits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "renderer": "Google Filament 1.56.0 + SceneView 2.3.0 (gltfio)",
+  "environmentIbl": "environments/nocturnal_mansion_ibl.hdr",
+  "characters": {
+    "kevin": {
+      "preferredCustomGlb": "models/kevin_tactical.glb",
+      "bundledGlb": "models/tactical_soldier.glb",
+      "targetHeightMeters": 1.39,
+      "animations": ["Idle", "Walk", "Run"],
+      "notes": "Drop a custom rigged Mixamo-compatible GLB at assets/models/kevin_tactical.glb to override automatically."
+    },
+    "harry": {
+      "preferredCustomGlb": "models/harry_intruder.glb",
+      "bundledGlb": "models/tactical_soldier.glb",
+      "targetHeightMeters": 1.78,
+      "animations": ["Idle", "Walk", "Run"],
+      "notes": "Drop a custom rigged Mixamo-compatible GLB at assets/models/harry_intruder.glb to override automatically."
+    },
+    "marv": {
+      "preferredCustomGlb": "models/marv_intruder.glb",
+      "bundledGlb": "models/tactical_soldier.glb",
+      "targetHeightMeters": 1.98,
+      "animations": ["Idle", "Walk", "Run"],
+      "notes": "Drop a custom rigged Mixamo-compatible GLB at assets/models/marv_intruder.glb to override automatically."
+    }
+  },
+  "attribution": {
+    "tactical_soldier.glb": "Mixamo Vanguard tactical soldier rigged humanoid GLB from Three.js examples (royalty-free for personal and commercial use)."
+  }
+}
