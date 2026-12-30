@@ -21,6 +21,29 @@ class FilamentDecorBuilder(private val pool: FilamentRenderPool) {
             pool.spawnBox(g, x + dx, y, z, sx, sy, sz, r, gr, b, rotYDeg = rot + turn, beveled = true)
         }
         when (seed % 9) {
+            1 -> { // lampka z ciepłym kloszem
+                box(0f, 0.012f, 0.11f, 0.024f, 0.11f, 0.20f, 0.14f, 0.08f)
+                box(0f, 0.14f, 0.018f, 0.24f, 0.018f, 0.55f, 0.42f, 0.18f)
+                pool.spawnBox(g, x, 0.29f, z, 0.15f, 0.11f, 0.15f, 1.0f, 0.78f, 0.45f, emissive = 0.8f, beveled = true)
+            }
+            3 -> { // roślina w donicy
+                box(0f, 0.07f, 0.13f, 0.14f, 0.13f, 0.45f, 0.20f, 0.11f)
+                for (i in 0..3) box(0f, 0.19f + i * 0.035f, 0.21f - i * 0.04f, 0.028f, 0.06f, 0.08f, 0.26f + i * 0.04f, 0.11f, i * 47f)
+            }
+            5 -> { // para butów
+                box(-0.05f, 0.03f, 0.065f, 0.06f, 0.15f, 0.13f, 0.08f, 0.05f)
+                box(0.05f, 0.03f, 0.065f, 0.06f, 0.15f, 0.13f, 0.08f, 0.05f, 14f)
+            }
+            7 -> { // rozrzucone kartki (plany pułapek)
+                box(-0.04f, 0.004f, 0.14f, 0.004f, 0.19f, 0.82f, 0.79f, 0.68f, 20f)
+                box(0.06f, 0.009f, 0.14f, 0.004f, 0.19f, 0.90f, 0.87f, 0.76f, -30f)
+                box(0.06f, 0.014f, 0.012f, 0.012f, 0.13f, 0.65f, 0.08f, 0.06f, 50f)
+            }
+            8 -> { // skrzynka wojskowa
+                box(0f, 0.09f, 0.27f, 0.18f, 0.18f, 0.20f, 0.25f, 0.13f)
+                box(0f, 0.188f, 0.28f, 0.016f, 0.19f, 0.13f, 0.17f, 0.09f)
+                box(0f, 0.10f, 0.05f, 0.05f, 0.19f, 0.70f, 0.58f, 0.22f)
+            }
             0 -> { // karton z taśmą
                 box(0f, 0.11f, 0.26f, 0.22f, 0.22f, 0.50f, 0.36f, 0.20f)
                 box(0f, 0.223f, 0.05f, 0.006f, 0.225f, 0.72f, 0.62f, 0.40f)
