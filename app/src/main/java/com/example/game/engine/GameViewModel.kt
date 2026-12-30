@@ -818,7 +818,20 @@ class GameViewModel : ViewModel() {
         var patrolsAdaptedThisTick = false
 
         // 1. Camera NEVER auto-rotates behind Kevin: yaw is controlled exclusively by the player's right-side drag.
-        val nextCameraYaw = current.cameraYawDeg
+        // Kamera łagodnie ustawia się za plecami Kevina, gdy ten idzie (nie przy cofaniu).
+        var nextCameraYaw = current.cameraYawDeg
+        if (current.autoFollowCamera && current.cameraMode == CameraMode.THIRD_PERSON &&
+            current.kevin.groundSpeedMps > 0.15f
+        ) {
+            val f = current.kevin.visualFacingRad
+            val behind = atan2((-cos(f)).toDouble(), (-sin(f)).toDouble()).toFloat() * 180f / PI.toFloat()
+            var diff = (behind - nextCameraYaw) % 360f
+            if (diff > 180f) diff -= 360f
+            if (diff < -180f) diff += 360f
+            if (diff > -135f && diff < 135f) {
+                nextCameraYaw += (diff * 2.2f).coerceIn(-95f, 95f) * dt
+            }
+        }
 
         // Update Kevin movement (Camera-relative Virtual Joystick OR Tap-to-Move A* path)
         var kevin = updateKevin(level, current.kevin, dt, nextCameraYaw)
