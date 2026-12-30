@@ -12,6 +12,36 @@ import kotlin.math.sin
  */
 class FilamentDecorBuilder(private val pool: FilamentRenderPool) {
 
+    /** Drobiazgi przy krawędziach kafla: karton (jak w MGS), prezenty, książki, klocki. */
+    fun spawnClutter(g: FilamentRenderPool.EntityGroup, cx: Float, cz: Float, seed: Int) {
+        val x = cx + if (seed and 1 == 0) 0.33f else -0.33f
+        val z = cz + if (seed and 2 == 0) 0.33f else -0.33f
+        val rot = (seed * 37 % 90).toFloat()
+        fun box(dx: Float, y: Float, sx: Float, sy: Float, sz: Float, r: Float, gr: Float, b: Float, turn: Float = 0f) {
+            pool.spawnBox(g, x + dx, y, z, sx, sy, sz, r, gr, b, rotYDeg = rot + turn, beveled = true)
+        }
+        when (seed % 9) {
+            0 -> { // karton z taśmą
+                box(0f, 0.11f, 0.26f, 0.22f, 0.22f, 0.50f, 0.36f, 0.20f)
+                box(0f, 0.223f, 0.05f, 0.006f, 0.225f, 0.72f, 0.62f, 0.40f)
+            }
+            2 -> { // prezent ze wstążką
+                box(0f, 0.08f, 0.17f, 0.16f, 0.17f, 0.45f, 0.06f, 0.07f)
+                box(0f, 0.085f, 0.035f, 0.165f, 0.175f, 0.85f, 0.68f, 0.25f)
+            }
+            4 -> { // stos książek
+                box(0f, 0.02f, 0.18f, 0.04f, 0.13f, 0.12f, 0.22f, 0.16f)
+                box(0f, 0.058f, 0.16f, 0.035f, 0.12f, 0.35f, 0.10f, 0.08f, 18f)
+                box(0f, 0.09f, 0.14f, 0.03f, 0.11f, 0.62f, 0.55f, 0.40f, -12f)
+            }
+            6 -> { // rozsypane klocki
+                box(-0.08f, 0.022f, 0.07f, 0.044f, 0.044f, 0.75f, 0.10f, 0.08f, 25f)
+                box(0.02f, 0.022f, 0.044f, 0.044f, 0.044f, 0.90f, 0.70f, 0.08f, -40f)
+                box(0.09f, 0.022f, 0.07f, 0.044f, 0.044f, 0.08f, 0.25f, 0.65f, 60f)
+            }
+        }
+    }
+
     fun spawnUprightPiano(g: FilamentRenderPool.EntityGroup, cx: Float, cz: Float) {
         pool.spawnBox(g, cx, 0.44f, cz - 0.02f, 0.78f, 0.88f, 0.20f, 0.26f, 0.14f, 0.09f, kind = PbrSurfaceKind.MAHOGANY, shininess = 84f, beveled = true)
         pool.spawnBox(g, cx, 0.90f, cz - 0.02f, 0.84f, 0.05f, 0.24f, 0.22f, 0.12f, 0.08f, kind = PbrSurfaceKind.MAHOGANY, shininess = 86f, beveled = true)

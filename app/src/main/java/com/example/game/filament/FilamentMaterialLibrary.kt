@@ -653,6 +653,19 @@ class FilamentMaterialLibrary(
             val buttY = ((i * 157 + 84) % 512) * s
             canvas.drawLine(x0, buttY, x0 + plankW, buttY, paint)
         }
+        // Zużycie: plamy i rysy na deskach
+        paint.style = Paint.Style.FILL
+        repeat(70) {
+            paint.color = Color.argb(10 + rng.nextInt(22), 20, 14, 10)
+            canvas.drawCircle(rng.nextFloat() * size, rng.nextFloat() * size, (4f + rng.nextFloat() * 30f) * s, paint)
+        }
+        paint.strokeWidth = 1.2f * s
+        repeat(160) {
+            val x = rng.nextFloat() * size
+            val y = rng.nextFloat() * size
+            paint.color = Color.argb(35 + rng.nextInt(45), 235, 220, 200)
+            canvas.drawLine(x, y, x + (rng.nextFloat() - 0.5f) * 14f * s, y + rng.nextFloat() * 36f * s, paint)
+        }
         return bmp
     }
 

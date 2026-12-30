@@ -26,6 +26,7 @@ class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
     private fun newHouseGroup() = pool.createGroup(HOUSE_WORLD_SCALE)
     private val staticGroup = newHouseGroup()
     private val chandelierGroup = newHouseGroup()
+    private val clutterGroup = newHouseGroup()
     private val cutawayItems = ArrayList<CutawayElement>()
     private val hidingRigs = ArrayList<HidingSpotRig>()
     private val flameEntities = ArrayList<FlameEntity>()
@@ -318,6 +319,7 @@ class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
         ceilingBatch = null
         staticGroup.clear()
         chandelierGroup.clear()
+        clutterGroup.clear()
         for (c in cutawayItems) {
             c.floorFurnGroup?.clear()
             c.highDecorGroup?.clear()
@@ -399,6 +401,7 @@ class FilamentHouseBuilder(private val pool: FilamentRenderPool) {
                 when (tile) {
                     TileType.EXTERIOR_SNOW -> Unit
                     TileType.FLOOR_WOOD, TileType.DOOR_INTERIOR -> {
+                        if (tile == TileType.FLOOR_WOOD) decor.spawnClutter(clutterGroup, cx, cz, x * 31 + y * 17 + floor * 7)
                         archBatcher.addBox(woodFloorMat, cx, -0.04f, cz, 1.004f, 0.08f, 1.004f, castShadows = false, uvPerMeter = 0.62f, topOnly = true)
                         if (tile == TileType.DOOR_INTERIOR) {
                             spawnInteriorDoorway(level, x, y, floor, cx, cz, ultraMode)
