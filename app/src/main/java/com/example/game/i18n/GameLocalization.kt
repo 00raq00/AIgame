@@ -507,7 +507,7 @@ object GameStrings {
             AppLanguage.DE -> "Standard"
             AppLanguage.EN -> "Standard"
         }
-        GraphicsQuality.ULTRA_4K -> "Ultra 4K"
+        GraphicsQuality.ULTRA_4K -> "Ultra"
     }
 
     fun graphicsQualityDesc(lang: AppLanguage, quality: GraphicsQuality): String = when (quality) {
@@ -517,9 +517,9 @@ object GameStrings {
             AppLanguage.EN -> "Classic mode • lighter performance"
         }
         GraphicsQuality.ULTRA_4K -> when (lang) {
-            AppLanguage.PL -> "Tekstury 4K • bump-mapping • cienie i detale"
-            AppLanguage.DE -> "4K-Texturen • Bump-Maps • Schatten & Details"
-            AppLanguage.EN -> "4K textures • bump normals • shadows & props"
+            AppLanguage.PL -> "Pełna rozdzielczość • MSAA 4x • dokładniejsze cienie"
+            AppLanguage.DE -> "Volle Auflösung • 4x MSAA • feinere Schatten"
+            AppLanguage.EN -> "Native resolution • 4x MSAA • finer shadows"
         }
     }
 
