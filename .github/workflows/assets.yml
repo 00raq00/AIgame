@@ -1,0 +1,49 @@
+name: Pobierz modele
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/assets.yml]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poly Haven
+        run: |
+          cat > get.py <<'EOF'
+          import json, os, urllib.request
+          def read(u):
+              return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'AIgame-test'})).read()
+          def api(p):
+              return json.loads(read('https://api.polyhaven.com/' + p))
+          def save(u, path):
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              open(path, 'wb').write(read(u))
+          def pick(kind, word):
+              ids = [i for i in sorted(api('assets?t=' + kind)) if word in i.lower()]
+              return ids[0] if ids else None
+          for w in ['sofa', 'armchair', 'coffeetable', 'cabinet', 'clock', 'lamp', 'shelf', 'chair', 'plant', 'television']:
+              i = pick('models', w)
+              if not i: print('brak', w); continue
+              g = api('files/' + i)['gltf']['1k']['gltf']
+              save(g['url'], f'polyhaven/{i}/{i}.gltf')
+              for rel, f in g['include'].items(): save(f['url'], f'polyhaven/{i}/{rel}')
+              print('ok', i)
+          for w in ['wood_floor', 'wallpaper', 'plaster', 'fabric']:
+              i = pick('textures', w)
+              if not i: print('brak', w); continue
+              files = api('files/' + i)
+              for m in ['Diffuse', 'nor_gl', 'Rough']:
+                  if m in files: save(files[m]['1k']['jpg']['url'], f'polyhaven/tex/{i}_{m}.jpg')
+              print('ok', i)
+          EOF
+          python3 get.py
+      - name: Zapisz w repozytorium
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add polyhaven
+          git commit -m "Modele z Poly Haven (CC0)"
+          git push
