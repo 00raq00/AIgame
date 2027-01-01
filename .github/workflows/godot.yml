@@ -11,7 +11,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Buduj
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
+          test -n "$KEYSTORE_B64" || { echo "Brak sekretu KEYSTORE_B64"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > d.keystore
           U=https://github.com/godotengine/godot/releases/download/4.4.1-stable
           curl -sfLO $U/Godot_v4.4.1-stable_linux.x86_64.zip
           curl -sfLO $U/Godot_v4.4.1-stable_export_templates.tpz
@@ -20,7 +24,7 @@ jobs:
           mkdir -p $T ~/.config/godot game
           unzip -qj Godot_v4.4.1-stable_export_templates.tpz -d $T
           unzip -q godot.zip -d game
-          keytool -genkeypair -keystore $PWD/d.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname CN=Debug
+          printf '\nversion/code=%s\nversion/name="1.0.%s"\n' ${{ github.run_number }} ${{ github.run_number }} >> game/export_presets.cfg
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path="%s"\nexport/android/java_sdk_path="%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.4.tres
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$PWD/d.keystore GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           G=$PWD/Godot_v4.4.1-stable_linux.x86_64
