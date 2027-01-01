@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: [godot.zip, .github/workflows/godot.yml]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,7 +26,8 @@ jobs:
           mkdir -p $T ~/.config/godot game
           unzip -qj Godot_v4.4.1-stable_export_templates.tpz -d $T
           unzip -q godot.zip -d game
-          printf '\nversion/code=%s\nversion/name="1.0.%s"\n' ${{ github.run_number }} ${{ github.run_number }} >> game/export_presets.cfg
+          echo "const BUILD := ${{ github.run_number }}" > game/version.gd
+          printf '\nversion/code=%s\nversion/name="1.0.%s"\npermissions/internet=true\n' ${{ github.run_number }} ${{ github.run_number }} >> game/export_presets.cfg
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path="%s"\nexport/android/java_sdk_path="%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.4.tres
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$PWD/d.keystore GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           G=$PWD/Godot_v4.4.1-stable_linux.x86_64
@@ -33,3 +36,7 @@ jobs:
           test -f kevin.apk
       - uses: actions/upload-artifact@v4
         with: { name: kevin-test-apk, path: kevin.apk }
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v${{ github.run_number }} kevin.apk --title "Wersja 1.0.${{ github.run_number }}" --notes "Nowy build" --latest
